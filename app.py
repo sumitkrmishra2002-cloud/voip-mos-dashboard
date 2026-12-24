@@ -55,6 +55,21 @@ st.markdown(
             border-radius: 14px;
             padding: 16px;
         }
+        div.stButton > button {
+            background-color: #1e293b;
+            color: #f8fafc !important;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            font-weight: 600;
+        }
+        div.stButton > button:hover {
+            background-color: #334155;
+            border-color: #38bdf8;
+        }
+        div.stButton > button[kind="primary"] {
+            background-color: #e11d48;
+            color: #ffffff !important;
+            border: none;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -181,7 +196,7 @@ st.markdown(
 
 # 1-Tap Call Generator Bar
 g1, g2, g3, g4, g5 = st.columns([1.2, 1.2, 1.2, 1.2, 1.4])
-rng = np.random.default_rng(st.session_state.rng_seed + st.session_state.call_counter)
+
 
 def add_calls(count: int):
     new_rows = []
@@ -193,6 +208,7 @@ def add_calls(count: int):
         [pd.DataFrame(new_rows), st.session_state.calls_df],
         ignore_index=True,
     ).head(500)
+
 
 with g1:
     if st.button("+1 Call", use_container_width=True, type="primary"):
@@ -215,10 +231,10 @@ with g5:
 
 df_all = st.session_state.calls_df.copy()
 if df_all.empty:
-    st.info("Koi call log nahi hai. Upar se +1 Call ya +10 Calls dabao.")
+    st.info("No call logs yet. Click +1 Call or +10 Calls above to generate simulated traffic.")
     st.stop()
 
-# Re-evaluate status against current threshold for display consistency
+
 def classify_status(mos_val: float) -> str:
     if mos_val >= 4.0:
         return "Good"
@@ -226,10 +242,11 @@ def classify_status(mos_val: float) -> str:
         return "Fair"
     return "Poor"
 
+
 df_all["Status"] = df_all["MOS"].apply(classify_status)
 df = df_all[df_all["Codec"].isin(codec_filter) & df_all["Status"].isin(status_filter)].copy()
 if df.empty:
-    st.warning("Selected filters ke hisaab se koi call match nahi hui.")
+    st.warning("No calls match the selected filters. Adjust filters in the sidebar.")
     st.stop()
 
 k1, k2, k3, k4 = st.columns(4)
